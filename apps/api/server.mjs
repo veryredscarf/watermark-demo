@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { openStorage } from './storage.mjs'
-import { createWatermarkImage } from './watermark-image.mjs'
+import { formatCode, issueWatermark, normalizeCode, recordWatermarkAudit, watermarkSchema } from './watermark-lease.mjs'
 
 const USERS = Object.freeze({
   qinghe: { id: 'u-a-01', alias: '青禾', role: 'employee', tenantId: 'alpha' },
@@ -25,37 +25,8 @@ const REPORTS = Object.freeze({
   ] },
 })
 
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 const COOKIE_NAME = 'wm_demo_sid'
 const SESSION_MS = 60 * 60 * 1000
-const LEASE_MS = 5 * 60 * 1000
-
-function encodeBase32(bytes) {
-  let buffer = 0
-  let bits = 0
-  let result = ''
-  for (const byte of bytes) {
-    buffer = (buffer << 8) | byte
-    bits += 8
-    while (bits >= 5) {
-      bits -= 5
-      result += ALPHABET[(buffer >>> bits) & 31]
-    }
-    buffer &= (1 << bits) - 1
-  }
-  if (bits > 0) result += ALPHABET[(buffer << (5 - bits)) & 31]
-  return result
-}
-
-function formatCode(raw) {
-  return raw.match(/.{1,4}/g).join('-')
-}
-
-function normalizeCode(value) {
-  if (typeof value !== 'string') return null
-  const raw = value.toUpperCase().replaceAll('-', '')
-  return /^[A-Z2-7]{20}$/.test(raw) ? raw : null
-}
 
 function parseCookie(header = '') {
   const pair = header.split(';').map(part => part.trim()).find(part => part.startsWith(`${COOKIE_NAME}=`))
@@ -79,33 +50,20 @@ async function readJson(req) {
 
 export function createApiServer({ now = () => Date.now(), signingAvailable = () => true, webOrigin = 'http://localhost:5173', dbPath = resolve('artifacts/runtime/watermark.sqlite') } = {}) {
   const db = openStorage(dbPath)
-  db.exec('CREATE TABLE IF NOT EXISTS leases (raw TEXT PRIMARY KEY, signal_id TEXT UNIQUE NOT NULL, tenant_id TEXT NOT NULL, subject_id TEXT NOT NULL, alias TEXT NOT NULL, resource_id TEXT NOT NULL, access_event_id TEXT NOT NULL, issued_at TEXT NOT NULL, expires_at TEXT NOT NULL); CREATE TABLE IF NOT EXISTS audit_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, at TEXT NOT NULL, detail TEXT NOT NULL)')
+  db.exec(watermarkSchema)
   const sessions = new Map()
   const audit = []
   const verifyAttempts = new Map()
 
   function record(type, detail) {
     const event = { type, at: new Date(now()).toISOString(), ...detail }
-    db.prepare('INSERT INTO audit_events (id, type, at, detail) VALUES (?, ?, ?, ?)').run(randomUUID(), type, event.at, JSON.stringify(detail))
+    recordWatermarkAudit(db, type, event.at, detail)
     audit.push(event)
   }
 
-  function issueWatermark(user, resourceId = 'list-pages') {
+  function issueDemoWatermark(user, resourceId = 'list-pages') {
     if (!signingAvailable()) throw Object.assign(new Error('水印服务暂不可用'), { status: 503, code: 'SIGNING_UNAVAILABLE' })
-    const raw = encodeBase32(randomBytes(12))
-    const signalId = randomBytes(8).toString('hex')
-    const issuedAt = new Date(now()).toISOString()
-    const expiresAt = new Date(now() + LEASE_MS).toISOString()
-    const accessEventId = randomUUID()
-    const code = formatCode(raw)
-    const image = createWatermarkImage({ signalId, code, alias: user.alias })
-    db.exec('BEGIN IMMEDIATE')
-    try {
-      db.prepare('INSERT INTO leases (raw, signal_id, tenant_id, subject_id, alias, resource_id, access_event_id, issued_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(raw, signalId, user.tenantId, user.id, user.alias, resourceId, accessEventId, issuedAt, expiresAt)
-      db.prepare('INSERT INTO audit_events (id, type, at, detail) VALUES (?, ?, ?, ?)').run(randomUUID(), 'lease_issued', issuedAt, JSON.stringify({ accessEventId, codeHash: createHash('sha256').update(raw).digest('hex') }))
-      db.exec('COMMIT')
-    } catch (error) { db.exec('ROLLBACK'); throw error }
-    return { code, issuedAt, expiresAt, displayText: `内部资料 · ${user.alias}`, policyVersion: 'lab-v1', layout: { density: 'standard', opacity: 0.05 }, ...image }
+    return issueWatermark(db, user, resourceId, now())
   }
   function send(res, status, data, requestId, extraHeaders = {}) {
     res.writeHead(status, {
@@ -146,7 +104,7 @@ export function createApiServer({ now = () => Date.now(), signingAvailable = () 
         const body = await readJson(req)
         const user = USERS[body?.userKey]
         if (!user) return fail(res, 400, 'UNKNOWN_DEMO_USER', '演示身份无效', requestId)
-        const watermark = issueWatermark(user)
+        const watermark = issueDemoWatermark(user)
         const sid = randomBytes(32).toString('hex')
         sessions.set(sid, { user, watermark, expiresAt: now() + SESSION_MS })
         record('login', { requestId, subjectId: user.id, tenantId: user.tenantId })
@@ -185,7 +143,7 @@ export function createApiServer({ now = () => Date.now(), signingAvailable = () 
       }
 
       if (req.method === 'POST' && pathname === '/api/demo/refresh-watermark') {
-        const watermark = issueWatermark(user)
+        const watermark = issueDemoWatermark(user)
         sessions.set(session.sid, { user, watermark, expiresAt: session.expiresAt })
         return send(res, 200, { watermark }, requestId)
       }

@@ -24,4 +24,11 @@
 
 ## 本轮实验图片契约（ADR-015）
 
-模拟登录成功响应增加 `watermark`，包含 `code`、`signalId`、`issuedAt`、`expiresAt`、`algorithmVersion`、`imageDataUrl`、`width`、`height`。`imageDataUrl` 为服务端生成的 SVG data URL；前端不生成图案。`GET /api/demo/me` 返回当前租约供刷新后恢复；`POST /api/demo/refresh-watermark` 重新签发。本轮试验台在浏览器本地读取截图像素，使用当前登录租约的 `signalId` 辅助同步，仅在完整 64 位提取值与当前租约一致时显示匹配；这不是跨租约调查接口或真实平台验收。输入限 PNG/JPEG/WebP、20 MiB、1600 万像素；宽或高低于 640×360 像素下限时返回证据不足。
+模拟登录成功响应增加 `watermark`，包含 `code`、`signalId`、`issuedAt`、`expiresAt`、`algorithmVersion`、`imageDataUrl`、`width`、`height`。`imageDataUrl` 为服务端生成的 SVG data URL。`GET /api/demo/me` 返回当前租约供刷新后恢复，`POST /api/demo/refresh-watermark` 重新签发。试验台在浏览器本地读取截图像素，使用手动输入的已知 `signalId` 或当前演示租约的 `signalId` 辅助同步。完整 64 位提取值与预期一致才显示匹配。输入限 PNG/JPEG/WebP、20 MiB、1600 万像素，宽或高低于 640×360 像素下限时返回证据不足。
+
+## NBEX 联调入口
+
+- `POST /api/watermark/v1/leases` 无请求体，返回 `{ watermark }`，租约有效期 5 分钟。`local-test` 接受配置的回环 `Origin` 或 `WM_NBEX_LAN_ORIGIN` 中逗号分隔的私网来源，签发虚构身份，资源范围 `nbex-local-test`。NBEX Vite 开发代理也接受短路径 `POST /watermark/v1/leases`。`api-key` 使用服务端头 `X-Watermark-Api-Key`、`X-Watermark-Subject` 和 `X-Watermark-Tenant`，签发范围 `nbex-management`，服务端调用无需 NBEX Token。
+- 两种签发模式的 `watermark.displayText` 均为空字符串，`imageDataUrl` 为 160×160 的纯点阵 `lab-pair-1` SVG，`layout.opacity` 为 `0.04`。`code` 供授权核验，`signalId` 供已知标识截图自检。
+- `POST /api/watermark/v1/verify` 使用配置的 `Origin`、NBEX Bearer、`TENANT-ID` 和 `{ code, caseId }`。由网关响应 `data.permissions` 验证核验权限，权限未配置时拒绝查询。`match` 返回必要的主体引用、租户、签发时间、资源范围及访问事件 ID。跨租户记录与无记录均返回 `404`，内部审计分别记录。
+- `401` 表示 API Key 或核验身份未验证，`403` 表示联调来源、核验租户或核验权限不符，`405` 表示已识别接口需要 POST，响应含 `Allow: POST`，`429` 表示当前主体请求过频，`502` 表示核验身份上游不可用，`503` 表示存储或签发不可用。运行配置见 [NBEX 联调手册](NBEX_INTEGRATION.md)。

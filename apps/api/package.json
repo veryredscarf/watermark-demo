@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch server.mjs",
     "start": "node server.mjs",
-    "test": "node --test tests/api.test.mjs"
+    "start:nbex": "node nbex-server.mjs",
+    "test": "node --test tests/api.test.mjs tests/nbex.test.mjs"
   },
   "dependencies": { "sql.js": "1.15.2" }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { WatermarkLease } from '../../watermark-core/src/index'
+import type { WatermarkTile } from './lease'
 
-defineProps<{ lease: WatermarkLease | null }>()
+defineProps<{ lease: WatermarkTile | null }>()
 </script>
 
 <template>
