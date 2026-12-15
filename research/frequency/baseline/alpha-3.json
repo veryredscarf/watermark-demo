@@ -1,0 +1,90 @@
+{
+  "seed": 20261215,
+  "peak_alpha": 3,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "pillow": "13.0.0",
+  "t0": "12 positive vectors and 1 blank passed",
+  "samples": {
+    "light-clean": {
+      "candidate": null,
+      "peak": 3.78,
+      "min_votes": 3,
+      "shift_yx": [
+        189,
+        20
+      ],
+      "ssim8": 1.0,
+      "blank_max_delta": 0.0,
+      "ok": true
+    },
+    "light-dot": {
+      "candidate": null,
+      "peak": 3.89,
+      "min_votes": 3,
+      "shift_yx": [
+        10,
+        216
+      ],
+      "ssim8": 0.967688,
+      "blank_max_delta": 9.0,
+      "ok": true
+    },
+    "light-fft": {
+      "candidate": "9c7536a0ef294bd1",
+      "peak": 9.72,
+      "min_votes": 6,
+      "shift_yx": [
+        0,
+        0
+      ],
+      "ssim8": 0.991582,
+      "blank_max_delta": 3.0,
+      "ok": false
+    },
+    "dark-clean": {
+      "candidate": null,
+      "peak": 4.61,
+      "min_votes": 3,
+      "shift_yx": [
+        14,
+        17
+      ],
+      "ssim8": 1.0,
+      "blank_max_delta": 0.0,
+      "ok": true
+    },
+    "dark-dot": {
+      "candidate": null,
+      "peak": 4.34,
+      "min_votes": 3,
+      "shift_yx": [
+        125,
+        107
+      ],
+      "ssim8": 0.97393,
+      "blank_max_delta": 8.0,
+      "ok": true
+    },
+    "dark-fft": {
+      "candidate": "24d6903fe7138bc5",
+      "peak": 9.77,
+      "min_votes": 6,
+      "shift_yx": [
+        0,
+        0
+      ],
+      "ssim8": 0.992938,
+      "blank_max_delta": 2.0,
+      "ok": false
+    }
+  },
+  "hashes": {
+    "light-clean": "1ea6bf43151225977cc16a35339ec9fb3f87227d39faa0cab1f68748ba066a70",
+    "light-dot": "57199089bd86ebfd8b67f7ee0f45901403dbc87b6f363e5e3436c4529ef3ba52",
+    "light-fft": "add028a2b57fb69ba1db7bee70314d8fce761d336c6d1694102b88376d118a41",
+    "dark-clean": "4e2c5b3b36ab46e1ea1cca306c8a8eb96f5e33cc2f8d2c814d5497d87bf74002",
+    "dark-dot": "dd9072bee021361e43f1c9ec2ea759564cb92926c9cf03a1bd98e7ce08ed0e31",
+    "dark-fft": "e323edb58a6abe0fca525ba70cf8ac22c3d6f1986de39807a46eec81a4ccc7cc"
+  }
+}

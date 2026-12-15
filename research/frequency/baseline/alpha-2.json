@@ -1,0 +1,134 @@
+{
+  "seed": 20261215,
+  "peak_alpha": 2,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "pillow": "13.0.0",
+  "t0": "12 positive vectors and 1 blank passed",
+  "samples": {
+    "light-clean": {
+      "candidate": null,
+      "peak": 3.78,
+      "min_votes": 3,
+      "shift_yx": [
+        189,
+        20
+      ],
+      "ssim8": 1.0,
+      "blank_max_delta": 0.0,
+      "ok": true
+    },
+    "light-dot": {
+      "candidate": null,
+      "peak": 3.89,
+      "min_votes": 3,
+      "shift_yx": [
+        10,
+        216
+      ],
+      "ssim8": 0.967688,
+      "blank_max_delta": 9.0,
+      "ok": true
+    },
+    "light-fft": {
+      "candidate": "9c7536a0ef294bd1",
+      "peak": 9.71,
+      "min_votes": 6,
+      "shift_yx": [
+        0,
+        0
+      ],
+      "ssim8": 0.995777,
+      "blank_max_delta": 2.0,
+      "ok": true
+    },
+    "dark-clean": {
+      "candidate": null,
+      "peak": 4.61,
+      "min_votes": 3,
+      "shift_yx": [
+        14,
+        17
+      ],
+      "ssim8": 1.0,
+      "blank_max_delta": 0.0,
+      "ok": true
+    },
+    "dark-dot": {
+      "candidate": null,
+      "peak": 4.34,
+      "min_votes": 3,
+      "shift_yx": [
+        125,
+        107
+      ],
+      "ssim8": 0.97393,
+      "blank_max_delta": 8.0,
+      "ok": true
+    },
+    "dark-fft": {
+      "candidate": "24d6903fe7138bc5",
+      "peak": 9.77,
+      "min_votes": 6,
+      "shift_yx": [
+        0,
+        0
+      ],
+      "ssim8": 0.996408,
+      "blank_max_delta": 1.0,
+      "ok": true
+    },
+    "light-crop": {
+      "candidate": "9c7536a0ef294bd1",
+      "peak": 9.59,
+      "min_votes": 6,
+      "shift_yx": [
+        203,
+        219
+      ],
+      "ok": true
+    },
+    "light-scroll": {
+      "candidate": "9c7536a0ef294bd1",
+      "peak": 9.39,
+      "min_votes": 6,
+      "shift_yx": [
+        64,
+        0
+      ],
+      "ok": true
+    },
+    "dark-crop": {
+      "candidate": "24d6903fe7138bc5",
+      "peak": 9.58,
+      "min_votes": 5,
+      "shift_yx": [
+        203,
+        219
+      ],
+      "ok": true
+    },
+    "dark-scroll": {
+      "candidate": "24d6903fe7138bc5",
+      "peak": 9.46,
+      "min_votes": 6,
+      "shift_yx": [
+        64,
+        0
+      ],
+      "ok": true
+    }
+  },
+  "hashes": {
+    "light-clean": "1ea6bf43151225977cc16a35339ec9fb3f87227d39faa0cab1f68748ba066a70",
+    "light-dot": "57199089bd86ebfd8b67f7ee0f45901403dbc87b6f363e5e3436c4529ef3ba52",
+    "light-fft": "97aa92b7c518aefe3fe64ef18edc18b890f4e3b730d914fd8daf175ea2e5f62f",
+    "dark-clean": "4e2c5b3b36ab46e1ea1cca306c8a8eb96f5e33cc2f8d2c814d5497d87bf74002",
+    "dark-dot": "dd9072bee021361e43f1c9ec2ea759564cb92926c9cf03a1bd98e7ce08ed0e31",
+    "dark-fft": "cf756bb1684753f882df57d8ab83618c32ccf66a9dc8a06478891726ebe5f00e",
+    "light-crop": "21763352ca2e2f291c59c81593f0bbc1b2e7e45522161e9f2e197f4d89c24c45",
+    "light-scroll": "50ccca3bea6b1c67f660e073915086e5a58eae1fa952bcdfa459fa1ba5838437",
+    "dark-crop": "40f122bdf412c98670a4b1c2d57c8712c9b2c3b0b54d2339e140d82f42d0aed8",
+    "dark-scroll": "1e10542f4318cdd1a55ff06717bbb752ee8b5e16e0e4932ef131b3e73105a989"
+  }
+}
